@@ -1,0 +1,11 @@
+﻿.env
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+mobile/build/
+mobile/.dart_tool/
+lakehouse/lake/
+lakehouse/exports/
+minio.exe
+dist/
