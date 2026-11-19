@@ -1,0 +1,15 @@
+.rolechips { display: flex; flex-wrap: wrap; gap: 6px; }
+.muted { color: var(--muted); font-size: 12.5px; }
+
+/* Bandeau test de charge (Black Friday) */
+.bf-banner {
+  margin: 4px 0 18px;
+  padding: 12px 16px;
+  border-radius: var(--radius, 12px);
+  background: #E4F4E9;
+  border: 1px solid #BFE6CB;
+  color: #0F7A49;
+  font-weight: 600;
+  font-size: 14px;
+}
+.bf-banner--err { background: #FBEBEB; border-color: #F0CFCF; color: #B32020; }
