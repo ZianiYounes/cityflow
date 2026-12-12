@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+// Service interne de detection de fraude, appele par trips en gRPC (cours 3 :
+// communication synchrone fortement typee et performante entre services internes).
+package cityflow.fraud;
+
+service FraudService {
+  // trips envoie une transaction, fraud repond un verdict.
+  rpc Check (TxRequest) returns (Verdict);
+}
+
+message TxRequest {
+  int64  user_id       = 1;
+  int32  vehicle_id    = 2;
+  int32  amount_cents  = 3;
+}
+
+message Verdict {
+  bool   approved = 1;   // false = bloquer le trajet
+  string reason   = 2;
+  double score    = 3;   // 0 = sain, 1 = tres suspect
+}

@@ -57,12 +57,6 @@ export async function tripStats() {
   return r.json();
 }
 
-export async function loadTest(n = 500) {
-  const r = await fetch(`${TRIPS}/v1/trips/loadtest?n=${n}`, { method: "POST", headers: authHeader() });
-  if (!r.ok) throw new Error("loadtest_error");
-  return r.json(); // { created, ms }
-}
-
 export async function createTrip(payload) {
   const r = await fetch(`${TRIPS}/v1/trips`, {
     method: "POST",
@@ -106,5 +100,17 @@ export async function aiChat(message) {
 export async function pingService(svc) {
   const r = await fetch(`/api/${svc}/health`);
   if (!r.ok) throw new Error("down");
+  return r.json();
+}
+
+
+
+export async function loadTest(n = 500) {
+  const r = await fetch(`${TRIPS}/v1/trips/loadtest`, {
+    method: "POST",
+    headers: { ...authHeader(), "Content-Type": "application/json" },
+    body: JSON.stringify({ n }),
+  });
+  if (!r.ok) throw new Error("loadtest_error");
   return r.json();
 }

@@ -1,0 +1,36 @@
+.nav {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: saturate(1.2) blur(12px);
+  backdrop-filter: saturate(1.2) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.nav__inner { max-width: 1200px; margin: 0 auto; height: 64px; padding: 0 24px; display: flex; align-items: center; gap: 20px; }
+
+.nav__brand { display: flex; align-items: center; gap: 10px; }
+.nav__mark {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  box-shadow: 0 6px 16px -6px var(--ring);
+}
+.nav__name { font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+.nav__badge { font-size: 11px; font-weight: 600; color: var(--brand-ink); background: #ECEAFE; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em; }
+
+.nav__links { display: flex; align-items: center; gap: 4px; margin-left: 12px; }
+.nav__link { position: relative; padding: 8px 12px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--muted); transition: color 0.15s, background 0.15s; }
+.nav__link:hover { color: var(--ink); background: var(--surface-2); }
+.nav__link.is-active { color: var(--ink); }
+.nav__link.is-active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--brand); }
+
+.nav__right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #15A66A, #4F46E5); flex: none; }
+
+.nav__user { display: flex; align-items: center; gap: 9px; }
+.nav__userinfo { display: flex; flex-direction: column; line-height: 1.2; }
+.nav__email { font-size: 12.5px; font-weight: 500; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav__role { font-size: 11px; color: var(--muted); text-transform: capitalize; }
+.nav__logout { border: 1px solid var(--line); background: var(--surface); color: var(--muted); width: 34px; height: 34px; border-radius: 9px; cursor: pointer; display: grid; place-items: center; transition: color 0.15s, border-color 0.15s, background 0.15s; }
+.nav__logout:hover { color: var(--danger); border-color: #F3C9C9; background: #FDF2F2; }
+
+@media (max-width: 860px) { .nav__links { display: none; } }
+@media (max-width: 620px) { .nav__userinfo { display: none; } }

@@ -1,0 +1,9 @@
+pyspark==3.5.2
+delta-spark==3.2.0
+minio==7.2.8
+pandas==2.2.2
+openpyxl==3.1.5
+python-dotenv==1.0.1
+# --- version sans Spark (ingest_local.py) ---
+deltalake==0.18.2
+pyarrow>=14.0.0

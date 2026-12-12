@@ -1,0 +1,158 @@
+# CityFlow sur Kubernetes (cours 3) : service discovery natif (Service + DNS interne)
+# et health checks (sondes readiness / liveness). Les services se trouvent par leur
+# nom DNS (ex. http://auth.cityflow.svc.cluster.local:8000), jamais par IP en dur.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cityflow
+---
+# ----------------------------- auth -----------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  namespace: cityflow
+spec:
+  replicas: 2                      # redondance (cours 1 : pas de SPOF applicatif)
+  selector:
+    matchLabels: { app: auth }
+  template:
+    metadata:
+      labels: { app: auth }
+    spec:
+      containers:
+        - name: auth
+          image: cityflow/auth:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PORT
+              value: "8000"
+          livenessProbe:            # le process repond-il ?
+            httpGet: { path: /health/live, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:           # la base est-elle prete ?
+            httpGet: { path: /health/ready, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth
+  namespace: cityflow
+spec:
+  selector: { app: auth }
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+# ----------------------------- trips -----------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trips
+  namespace: cityflow
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: trips }
+  template:
+    metadata:
+      labels: { app: trips }
+    spec:
+      containers:
+        - name: trips
+          image: cityflow/trips:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PORT
+              value: "8000"
+            - name: FLEET_URL          # service discovery par DNS interne
+              value: "http://fleet.cityflow.svc.cluster.local:8000"
+            - name: PAYMENTS_URL
+              value: "http://payments.cityflow.svc.cluster.local:8000"
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: trips
+  namespace: cityflow
+spec:
+  selector: { app: trips }
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+# ----------------------------- fleet -----------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fleet
+  namespace: cityflow
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: fleet }
+  template:
+    metadata:
+      labels: { app: fleet }
+    spec:
+      containers:
+        - name: fleet
+          image: cityflow/fleet:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PORT
+              value: "8000"
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fleet
+  namespace: cityflow
+spec:
+  selector: { app: fleet }
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+# Autoscaling horizontal de trips pendant les pics (cours 1 : scale out)
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: trips-hpa
+  namespace: cityflow
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: trips
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

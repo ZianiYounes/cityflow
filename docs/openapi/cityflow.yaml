@@ -1,0 +1,149 @@
+openapi: 3.0.3
+info:
+  title: CityFlow API
+  version: "1.0.0"
+  description: >
+    Contrat d'API (contract-first, cours 4) de la plateforme CityFlow.
+    Toutes les routes passent par le gateway NGINX et sont versionnees (/v1).
+    Securite : JWT (Bearer) emis par le service auth, RBAC par role.
+servers:
+  - url: http://localhost:8080
+    description: Gateway NGINX (local)
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+    TokenResponse:
+      type: object
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, example: bearer }
+    TripCreate:
+      type: object
+      required: [vehicle_id, start_station_id]
+      properties:
+        vehicle_id: { type: integer }
+        start_station_id: { type: integer }
+        amount_cents: { type: integer, example: 250 }
+    Trip:
+      type: object
+      properties:
+        id: { type: integer }
+        vehicle_id: { type: integer }
+        status: { type: string, enum: [reserved, ongoing, finished, cancelled] }
+        price_cents: { type: integer }
+        _links:
+          type: object
+          description: HATEOAS - actions possibles selon l'etat
+paths:
+  /v1/auth/login:
+    post:
+      summary: Authentifier et obtenir un JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Jeton emis
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { description: Identifiants invalides }
+  /v1/auth/me:
+    get:
+      summary: Profil courant (id, email, roles)
+      responses:
+        '200': { description: OK }
+        '401': { description: Jeton manquant ou invalide }
+  /v1/trips:
+    get:
+      summary: Lister les derniers trajets
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 100 } }
+      responses:
+        '200': { description: Liste de trajets }
+    post:
+      summary: Creer un trajet (Saga reserve -> paie -> rollback)
+      description: >
+        Operation non idempotente par nature : passer un en-tete Idempotency-Key
+        pour securiser les retries (cours 2 et 4).
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TripCreate' }
+      responses:
+        '201': { description: Trajet cree (ongoing) }
+        '402': { description: Paiement refuse, trajet annule (compensation Saga) }
+        '409': { description: Vehicule indisponible }
+  /v1/trips/{id}:
+    get:
+      summary: Detail d'un trajet (avec liens HATEOAS)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Trajet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Trip' }
+        '404': { description: Introuvable }
+  /v1/trips/stats:
+    get:
+      summary: KPIs et achats par semaine (role admin / analyst)
+      responses:
+        '200': { description: Statistiques }
+        '403': { description: Role insuffisant }
+  /v1/stations:
+    get:
+      summary: Lister les bornes
+      responses:
+        '200': { description: Liste de bornes }
+  /v1/payments:
+    post:
+      summary: Encaisser un paiement (idempotent via Idempotency-Key)
+      parameters:
+        - { name: Idempotency-Key, in: header, schema: { type: string } }
+      responses:
+        '201': { description: Paiement capture }
+        '402': { description: Paiement refuse }
+  /v1/files:
+    post:
+      summary: Uploader un fichier vers le stockage objet (binaire hors base)
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+                kind: { type: string }
+      responses:
+        '201': { description: Metadonnees du fichier }
+  /graphql:
+    post:
+      summary: API GraphQL de la flotte (query vehicles / vehicle, mutation updateVehicle)
+      responses:
+        '200': { description: Resultat GraphQL }

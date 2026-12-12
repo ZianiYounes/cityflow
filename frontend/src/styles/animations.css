@@ -1,0 +1,69 @@
+/* ============================================================
+   Couche d'animations et d'interactions (UX pro / futuriste).
+   Importee en dernier, donc elle prime sur les hover de base.
+   ============================================================ */
+
+a, button, .kpi, .vcard, .nav__link, .chip, .fab, .hcard, .map-card, .panel, .nav__logout {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+/* apparition de page */
+@keyframes pagein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page-head, .hero, .kpis, .two-col, .map-card, .fleet-grid, .health-grid { animation: pagein 0.4s ease both; }
+.kpis { animation-delay: 0.04s; }
+.two-col, .map-card, .fleet-grid, .health-grid { animation-delay: 0.08s; }
+
+/* hover zoom + glow sur les cartes */
+.kpi:hover { transform: translateY(-4px) scale(1.015); box-shadow: 0 12px 32px -16px var(--ring), var(--shadow); }
+.vcard:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 16px 36px -16px var(--ring), var(--shadow); }
+.hcard:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+
+/* bouton : reflet qui balaie au survol */
+.btn { position: relative; overflow: hidden; }
+.btn::after {
+  content: ""; position: absolute; top: 0; left: -120%; width: 55%; height: 100%; transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transition: left 0.55s ease;
+}
+.btn:hover::after { left: 150%; }
+
+/* navbar : la marque reagit, le lien actif brille */
+.nav__mark { transition: transform 0.25s ease; }
+.nav__brand:hover .nav__mark { transform: rotate(-6deg) scale(1.06); }
+.nav__link.is-active::after { box-shadow: 0 0 8px var(--brand); }
+
+/* FAB chatbot : anneau pulsant */
+.fab { position: fixed; }
+.fab::before { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: fabring 2.2s infinite; }
+@keyframes fabring {
+  0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+  70% { box-shadow: 0 0 0 14px rgba(79, 70, 229, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+}
+
+/* indicateur "en train d'ecrire" du chatbot */
+.bubble--typing { display: inline-flex; gap: 4px; align-items: center; }
+.bubble--typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: typedot 1s infinite; }
+.bubble--typing span:nth-child(2) { animation-delay: 0.15s; }
+.bubble--typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typedot { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+
+/* page Sante */
+.health-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.hcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm); }
+.hcard__top { display: flex; align-items: center; gap: 9px; }
+.hcard__dot { width: 11px; height: 11px; border-radius: 50%; background: var(--muted); flex: none; }
+.hcard--ok .hcard__dot { background: var(--eco); animation: pulse 1.8s infinite; }
+.hcard--ko .hcard__dot { background: var(--danger); }
+.hcard--wait .hcard__dot { background: var(--warn); }
+.hcard__name { font-weight: 600; font-size: 14.5px; }
+.hcard__status { margin-top: 10px; font-family: var(--display); font-size: 18px; font-weight: 600; }
+.hcard--ok .hcard__status { color: var(--eco); }
+.hcard--ko .hcard__status { color: var(--danger); }
+.hcard--wait .hcard__status { color: var(--warn); }
+.hcard__port { margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-head, .hero, .kpis, .two-col, .map-card, .fleet-grid, .health-grid { animation: none; }
+  .kpi:hover, .vcard:hover { transform: none; }
+}

@@ -1,0 +1,23 @@
+/* ---- bouton principal ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; cursor: pointer;
+  font-family: inherit; font-size: 14px; font-weight: 600; color: #fff; padding: 11px 16px; border-radius: 11px;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 8px 20px -8px var(--ring);
+  transition: transform 0.15s ease, filter 0.15s ease; text-decoration: none;
+}
+.btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.7; cursor: default; transform: none; }
+
+/* ---- champ de formulaire ---- */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+.field > input { border: 1px solid var(--line); background: var(--surface-2); border-radius: 11px; padding: 11px 13px; font-family: inherit; font-size: 14px; color: var(--ink); }
+.field > input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--ring); background: var(--surface); }
+
+/* ---- 404 ---- */
+.notfound { min-height: 72vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 40px; }
+.notfound__code { font-family: var(--display); font-size: 76px; font-weight: 700; letter-spacing: -0.04em; line-height: 1;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.notfound h1 { font-family: var(--display); margin: 6px 0 0; font-size: 22px; }
+.notfound p { margin: 0 0 12px; color: var(--muted); }

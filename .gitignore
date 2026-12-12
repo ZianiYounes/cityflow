@@ -1,11 +1,16 @@
-﻿.env
-.venv/
-node_modules/
+# Python
 __pycache__/
-*.pyc
-mobile/build/
-mobile/.dart_tool/
-lakehouse/lake/
-lakehouse/exports/
-minio.exe
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+# Node
+node_modules/
 dist/
+# Secrets et data
+.env
+data/
+*.log
+# Spark / checkpoints
+checkpoint/
+spark-warehouse/

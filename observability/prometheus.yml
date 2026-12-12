@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: cityflow-services
+    static_configs:
+      # dans docker-compose, chaque service ecoute sur 8000 en interne
+      - targets: ["auth:8000", "trips:8000", "payments:8000", "fleet:8000", "ai:8000"]
+    metrics_path: /metrics
