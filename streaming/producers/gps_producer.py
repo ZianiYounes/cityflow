@@ -44,7 +44,7 @@ def init_fleet():
 def step(v):
     v["lat"] += random.uniform(-0.0008, 0.0008)
     v["lng"] += random.uniform(-0.0008, 0.0008)
-    v["battery_pct"] = max(0,v["battery_pct"] - random.choice([0, 0, 1, 2]))
+    v["battery_pct"] = max(0, v["battery_pct"] - random.choice([0, 0, 1, 2]))
     if v["status"] == "ok" and random.random() < 0.01:
         v["status"] = "panne"
     if v["battery_pct"] <= 5 and random.random() < 0.3:
@@ -74,5 +74,5 @@ def main():
         producer.close()
 
 
-if __name__ =="__main__":
+if __name__ == "__main__":
     main()
