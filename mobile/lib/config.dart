@@ -6,9 +6,9 @@
 ///                          PC et telephone sur le meme Wi-Fi.
 ///  - iOS simulateur      -> host = 127.0.0.1
 class Config {
-  // Web (Chrome) / Windows desktop / iOS simulateur : "localhost".
-  // Emulateur Android : "10.0.2.2".  Vrai telephone : l'IP LAN du PC.
-  static const String host = "localhost";
+  // Vrai telephone : l'IP LAN du PC (verifie avec ipconfig -> Adresse IPv4).
+  // Web (Chrome)/Windows desktop : "localhost".  Emulateur Android : "10.0.2.2".
+  static const String host = "192.168.1.4";
 
   static const Map<String, int> ports = {
     "auth": 8000,

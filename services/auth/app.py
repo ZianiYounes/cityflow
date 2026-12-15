@@ -21,7 +21,7 @@ def roles_of(session, user_id:id)-> list[str]:
         .join(UserRole, UserRole.role_id==Role.id)
         .where(UserRole.user_id== user_id)
     )
-    return list(session.execute(stmt).scalars().all)
+    return list(session.execute(stmt).scalars().all())
 
 
 @app.get("/health")

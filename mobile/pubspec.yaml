@@ -13,11 +13,25 @@ dependencies:
   flutter_map: ^6.1.0
   latlong2: ^0.9.0
   shared_preferences: ^2.2.2
+  geolocator: ^11.0.0
 
 dev_dependencies:
   flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.13.1
 
 flutter:
   uses-material-design: true
   assets:
+    - assets/app_icon.png
     - assets/logo_banner.png
+    - assets/icon_foreground.png
+    - assets/logo_wordmark_white.png
+
+# Genere les icones de lancement (Android/iOS) a partir de l'image fournie.
+# A lancer une fois : flutter pub get ; dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/app_icon.png"
+  adaptive_icon_background: "#5B4CF0"
+  adaptive_icon_foreground: "assets/icon_foreground.png"

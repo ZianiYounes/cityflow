@@ -13,8 +13,8 @@ import 'profile_screen.dart';
 import 'scan_screen.dart';
 import 'chat_screen.dart';
 import 'notifications_screen.dart';
+import 'package:geolocator/geolocator.dart';
 
-const _me = LatLng(48.8566, 2.3522);
 final _dist = const Distance();
 
 class HomeScreen extends StatefulWidget {
@@ -69,10 +69,38 @@ class _ExploreTabState extends State<ExploreTab> {
   String? _error;
   String _filter = '';
 
+  // Position de l'utilisateur (defaut : centre de Paris tant que le GPS n'a pas repondu).
+  LatLng _me = const LatLng(48.8566, 2.3522);
+  final MapController _mapCtrl = MapController();
+
   @override
   void initState() {
     super.initState();
     _load();
+    _locate();
+  }
+
+  /// Recupere la vraie position GPS (avec demande de permission) et recentre la carte.
+  Future<void> _locate() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) return;
+      LocationPermission perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) {
+        perm = await Geolocator.requestPermission();
+      }
+      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+        return;
+      }
+      final pos = await Geolocator.getCurrentPosition();
+      if (!mounted) return;
+      setState(() {
+        _me = LatLng(pos.latitude, pos.longitude);
+        _vehicles.sort((a, b) => _distOf(a).compareTo(_distOf(b)));
+      });
+      _mapCtrl.move(_me, 15);
+    } catch (_) {
+      // GPS indisponible : on garde Paris par defaut, pas de blocage.
+    }
   }
 
   Future<void> _load() async {
@@ -185,13 +213,11 @@ class _ExploreTabState extends State<ExploreTab> {
             : _error != null
                 ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!, textAlign: TextAlign.center)))
                 : FlutterMap(
+                    mapController: _mapCtrl,
                     options: MapOptions(initialCenter: _me, initialZoom: 13.5),
                     children: [
                       TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.cityflow.mobile'),
                       MarkerLayer(markers: [
-                        Marker(point: _me, width: 22, height: 22, child: Container(
-                          decoration: BoxDecoration(color: kBrand, shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 3), boxShadow: [softShadow]))),
                         for (final s in _stations)
                           Marker(point: LatLng(s.lat, s.lng), width: 12, height: 12, child: Container(
                             decoration: BoxDecoration(color: const Color(0xFF151321), shape: BoxShape.circle,
@@ -203,11 +229,26 @@ class _ExploreTabState extends State<ExploreTab> {
                               decoration: BoxDecoration(color: kEco, shape: BoxShape.circle,
                                   border: Border.all(color: Colors.white, width: 2.5), boxShadow: [softShadow]),
                               child: Icon(vehicleIcon(v.type), color: Colors.white, size: 19)))),
+                        // Ma position : dessinee EN DERNIER (au-dessus de tout), avec halo.
+                        Marker(point: _me, width: 54, height: 54, child: Stack(
+                          alignment: Alignment.center, children: [
+                            Container(decoration: BoxDecoration(
+                                color: const Color(0x332F6BFF), shape: BoxShape.circle)),
+                            Container(width: 20, height: 20, decoration: BoxDecoration(
+                                color: const Color(0xFF2F6BFF), shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 3),
+                                boxShadow: [softShadow])),
+                          ])),
                       ]),
                     ],
                   ),
       ),
       Positioned(top: 0, left: 0, right: 0, child: _header()),
+      Positioned(right: 14, top: 104, child: Material(
+        color: Colors.white, shape: const CircleBorder(), elevation: 3,
+        child: InkWell(customBorder: const CircleBorder(), onTap: _locate,
+          child: const Padding(padding: EdgeInsets.all(10),
+            child: Icon(Icons.my_location, color: kBrand, size: 22))))),
       ValueListenableBuilder<ActiveTrip?>(
         valueListenable: AppState.i.active,
         builder: (_, a, __) => a == null ? const SizedBox.shrink() : Positioned(
