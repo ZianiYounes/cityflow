@@ -31,17 +31,7 @@ class _SplashScreenState extends State<SplashScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 92,
-                height: 92,
-                decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.18),
-                    borderRadius: BorderRadius.circular(26)),
-                child: const Icon(Icons.pedal_bike, color: Colors.white, size: 52),
-              ),
-              const SizedBox(height: 20),
-              const Text('CityFlow',
-                  style: TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.w800)),
+              Image.asset('assets/logo_wordmark_white.png', width: 260),
               const SizedBox(height: 4),
               Text('La mobilite partagee de Paris',
                   style: TextStyle(color: Colors.white.withOpacity(0.85))),
