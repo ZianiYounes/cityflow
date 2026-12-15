@@ -10,6 +10,9 @@ import Trips from "./pages/Trips.jsx";
 import Fleet from "./pages/Fleet.jsx";
 import Admin from "./pages/Admin.jsx";
 import Sante from "./pages/Sante.jsx";
+import Assistant from "./pages/Assistant.jsx";
+import Alertes from "./pages/Alertes.jsx";
+import Observabilite from "./pages/Observabilite.jsx";
 
 export default function App() {
   return (
@@ -22,6 +25,9 @@ export default function App() {
         <Route path="/trajets" element={<RequireRole roles={["admin", "analyst"]}><Trips /></RequireRole>} />
         <Route path="/flotte" element={<RequireRole roles={["admin", "fleet_manager", "ops"]}><Fleet /></RequireRole>} />
         <Route path="/sante" element={<RequireRole roles={["admin", "ops"]}><Sante /></RequireRole>} />
+        <Route path="/assistant" element={<Assistant />} />
+        <Route path="/alertes" element={<RequireRole roles={["admin", "ops", "fleet_manager"]}><Alertes /></RequireRole>} />
+        <Route path="/observabilite" element={<RequireRole roles={["admin", "ops"]}><Observabilite /></RequireRole>} />
         <Route path="/admin" element={<RequireRole roles={["admin"]}><Admin /></RequireRole>} />
       </Route>
 

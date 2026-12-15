@@ -114,3 +114,28 @@ export async function loadTest(n = 500) {
   if (!r.ok) throw new Error("loadtest_error");
   return r.json();
 }
+
+// ---- BONUS : RAG (reponse + passages sources) ----
+export async function aiRag(message) {
+  const r = await fetch(`${AI}/v1/ai/rag`, {
+    method: "POST",
+    headers: { ...authHeader(), "Content-Type": "application/json" },
+    body: JSON.stringify({ message }),
+  });
+  if (!r.ok) throw new Error("rag_error");
+  return r.json(); // { reply, sources: [...] }
+}
+
+// ---- BONUS : snapshot flotte (pour le fil d'alertes temps reel) ----
+export async function fleetSnapshot(limit = 1000) {
+  const r = await fetch(`${FLEET}/v1/fleet?limit=${limit}`, { headers: authHeader() });
+  if (!r.ok) throw new Error("fleet_error");
+  return r.json(); // { total, items }
+}
+
+// ---- BONUS : metriques Prometheus brutes d'un service ----
+export async function serviceMetrics(svc) {
+  const r = await fetch(`/api/${svc}/metrics`);
+  if (!r.ok) throw new Error("metrics_error");
+  return r.text(); // format texte Prometheus
+}

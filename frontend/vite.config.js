@@ -13,6 +13,7 @@ export default defineConfig({
       "/api/stations": { target: "http://localhost:8004", changeOrigin: true, rewrite: (p) => p.replace(/^\/api\/stations/, "") },
       "/api/fleet": { target: "http://localhost:8005", changeOrigin: true, rewrite: (p) => p.replace(/^\/api\/fleet/, "") },
       "/api/ai": { target: "http://localhost:8006", changeOrigin: true, rewrite: (p) => p.replace(/^\/api\/ai/, "") },
+      "/api/storage": { target: "http://localhost:8007", changeOrigin: true, rewrite: (p) => p.replace(/^\/api\/storage/, "") },
     },
   },
 });

@@ -15,6 +15,9 @@ export const NAV = [
   { to: "/trajets", label: "Trajets", roles: ["admin", "analyst"] },
   { to: "/flotte", label: "Flotte", roles: ["admin", "fleet_manager", "ops"] },
   { to: "/sante", label: "Sante", roles: ["admin", "ops"] },
+  { to: "/assistant", label: "Assistant", roles: ["admin", "fleet_manager", "analyst", "ops"] },
+  { to: "/alertes", label: "Alertes", roles: ["admin", "ops", "fleet_manager"] },
+  { to: "/observabilite", label: "Observabilite", roles: ["admin", "ops"] },
   { to: "/admin", label: "Admin", roles: ["admin"] },
 ];
 
