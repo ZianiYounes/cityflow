@@ -79,4 +79,46 @@ def me():
 def assign_role(user_id):
     role_name = (request.get_json(silent=True) or {}).get("role")
     with SessionLocal() as s:
+        role= s.scalar(select(Role).where(Role.name==role_name))
+        if not role:
+            return jsonify(error="unknown error"),404
+        if not s.get(User, user_id):
+            return jsonify(error="unknown user"),404
+        if not s.get(UserRole, {"user_id":user_id, "role_id":role.id}):
+            s.add(UserRole(user_id=user_id, role_id=user_id))
+            s.commit()
+        return jsonify(user_id=user_id, role=role_name), 200
+    
+@app.get("/v1/auth/users")
+@require_role("admin")
+def list_users():
+    with SessionLocal() as s:
+        users = s.execute(select(User)).scalars().all()
+        return jsonify([
+            {"id": u.id, "email": u.email, "is_active": u.is_active, "roles": roles_of(s, u.id)}
+            for u in users
+        ])
         
+def seed_admin():
+    email = os.getenv("ADMIN_EMAIL", "admin@cityflow.local")
+    password = os.getenv("ADMIN_PASSWORD", "admin")
+    try:
+        with SessionLocal() as s:
+            if s.scalar(select(User)):
+                return
+            user = User(email=email, password_hash=hash_password(password))
+            s.add(user)
+            s.flush()
+            admin = s.scalar(select(Role).where(Role.name == "admin"))
+            if admin:
+                s.add(UserRole(user_id=user.id, role_id=admin.id))
+            s.commit()
+            print(f"[seed] admin cree : {email} / {password}", flush=True)
+    except Exception as exc:
+        print(f"[seed] ignore ({exc})", flush=True)
+
+
+seed_admin()
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "8000")))
