@@ -1,6 +1,4 @@
-"""Couche routers : endpoints REST + GraphQL de la flotte."""
 from flask import Blueprint, request, jsonify
-from graphql import graphql_sync
 from security import require_role
 from services import fleet_service
 from graphql_api.schema import schema
@@ -11,7 +9,7 @@ bp = Blueprint("fleet", __name__)
 @bp.post("/graphql")
 def graphql_route():
     data = request.get_json(silent=True) or {}
-    result = graphql_sync(schema, data.get("query", ""), variable_values=data.get("variables"))
+    result = schema.execute_sync(data.get("query", ""), variable_values=data.get("variables"))
     out = {"data": result.data}
     if result.errors:
         out["errors"] = [str(e) for e in result.errors]
