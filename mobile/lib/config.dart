@@ -3,7 +3,7 @@
 /// Vrai telephone -> host = l'IP LAN du PC (ipconfig -> Adresse IPv4 Wi-Fi).
 /// Quand tu changes de Wi-Fi, mets a jour `host` ci-dessous.
 class Config {
-  static const String host = "192.168.1.4";
+  static const String host = "10.101.30.6";
 
   static const Map<String, int> ports = {
     "auth": 8000,

@@ -1,0 +1,17 @@
+# Prometheus pour la demo : scrute les services CityFlow lances en local
+# (hors Docker). host.docker.internal = la machine hote depuis le conteneur.
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: cityflow
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - host.docker.internal:8000   # auth
+          - host.docker.internal:8002   # trips
+          - host.docker.internal:8003   # payments
+          - host.docker.internal:8004   # stations
+          - host.docker.internal:8005   # fleet
+          - host.docker.internal:8006   # ai
+          - host.docker.internal:8007   # storage

@@ -13,14 +13,19 @@ export default function Trips() {
   const [state, setState] = useState("loading"); // loading | ok | error
   const [pay, setPay] = useState(false);
 
-  const load = useCallback(() => {
-    setState("loading");
+  const load = useCallback((silent) => {
+    if (!silent) setState("loading");
     listTrips()
       .then((data) => { setTrips(data); setState("ok"); })
       .catch(() => setState("error"));
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  // Chargement initial + rafraichissement auto toutes les 3s (sans clignotement).
+  useEffect(() => {
+    load();
+    const id = setInterval(() => load(true), 3000);
+    return () => clearInterval(id);
+  }, [load]);
 
   return (
     <>

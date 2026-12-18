@@ -25,7 +25,7 @@ function buildAlerts(items) {
 export default function Alertes() {
   const [alerts, setAlerts] = useState([]);
   const [count, setCount] = useState(0);
-  const seen = useRef(new Set());
+  const idxRef = useRef(0);
 
   useEffect(() => {
     let stop = false;
@@ -35,12 +35,18 @@ export default function Alertes() {
         if (stop) return;
         const current = buildAlerts(snap.items || []);
         setCount(current.length);
-        // on garde un flux : nouvelles alertes en haut, horodatees
-        const now = new Date().toLocaleTimeString("fr-FR");
-        const fresh = current.filter((a) => !seen.current.has(a.key));
-        fresh.forEach((a) => seen.current.add(a.key));
-        if (fresh.length) {
-          setAlerts((prev) => [...fresh.map((a) => ({ ...a, at: now })), ...prev].slice(0, 60));
+        // flux vivant : a chaque scan on fait remonter un lot d'alertes courantes, horodatees
+        if (current.length) {
+          const now = new Date().toLocaleTimeString("fr-FR");
+          const start = idxRef.current % current.length;
+          const n = Math.min(6, current.length);
+          const batch = [];
+          for (let k = 0; k < n; k++) {
+            const a = current[(start + k) % current.length];
+            batch.push({ ...a, key: `${a.key}-${Date.now()}-${k}`, at: now });
+          }
+          idxRef.current = (start + n) % current.length;
+          setAlerts((prev) => [...batch, ...prev].slice(0, 60));
         }
       } catch { /* service injoignable : on reessaie au prochain tick */ }
     }
